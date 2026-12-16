@@ -45,6 +45,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-off
 .stack{display:flex;height:44px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.12)}
 .stack i{display:block;height:100%;border-right:2px solid var(--navy)}
 .stack i:last-child{border-right:0}
+.stack.sm{height:16px;border-radius:6px;margin-top:14px}
+.stack.sm i{border-right-color:#3a4395}
+.ago .leg{font-size:13px;margin-top:8px}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px}
 .leg span{display:inline-flex;align-items:center;gap:7px}
 .leg span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
@@ -249,6 +252,8 @@ footer p{margin:0;opacity:.85}
       <div class="ago">
         <div style="font-size:14px;opacity:.85">Proyección para agosto de 2027 · año 2027-2028</div>
         <div class="big num" id="agoBig"></div>
+        <div class="stack sm" id="agoBar" role="img" aria-label="Avance hacia la meta de agosto 2027"></div>
+        <div class="leg" id="agoLeg"></div>
         <ul id="agoList"></ul>
       </div>
     </div>
@@ -460,7 +465,7 @@ function encabezado(prev) {
 function hero() {
   const m = k => row('jd_meta_anio', k)[1];
   const meta = m('meta de estudiantes'), a30 = m('matriculados al 30'), sep = m('matriculas a partir'), resE = m('reservas pagadas con ingreso enero'),
-        esp = m('matriculas esperadas'), proy = m('proyeccion total'), hoy = m('total matriculados');
+        esp = m('matriculas esperadas'), proy = m('proyeccion total'), hoy = m('total matriculados'), abiertos = m('procesos abiertos');
   const falta = Math.max(0, meta - proy);
   $('heroT').innerHTML = `Proyección a enero: <em>${n(proy)}</em> de ${n(meta)} estudiantes nuevos`;
   $('heroL').textContent = `Hoy hay ${n(hoy)} matriculados en el año lectivo (${pc(hoy/meta,0)} de la meta). Con las reservas ya pagadas y los procesos abiertos, la proyección llega a ${n(proy)}. Faltan ${n(falta)} para la meta del 30 de julio de 2027.`;
@@ -468,7 +473,7 @@ function hero() {
     ['Matriculados al 30 de agosto', a30, '#ffffff'],
     ['Matrículas desde septiembre', sep, '#acdcf3'],
     ['Reservas pagadas para enero', resE, '#f6c500'],
-    ['Esperadas de procesos abiertos', esp, '#f9dd6b'],
+    [isN(abiertos) ? `Esperadas de ${n(abiertos)} ${abiertos === 1 ? 'proceso abierto' : 'procesos abiertos'}` : 'Esperadas de procesos abiertos', esp, '#f9dd6b'],
   ];
   const tot = Math.max(meta, proy);
   $('heroBar').innerHTML = parts.map(p => `<i style="width:${(p[1]/tot*100).toFixed(2)}%;background:${p[2]}" ${tipAttr(p[0], [n(p[1]) + ' estudiantes'])}></i>`).join('') +
@@ -479,6 +484,12 @@ function hero() {
 
   const a = k => row('jd_proy_ago', k)[1];
   const mA = a('meta ingreso'), pA = a('proyeccion matriculas');
+  const rA = a('reservas ya pagadas') || 0, abA = (a('admitidos con ingreso') || 0) + (a('en evaluacion') || 0);
+  const eA = Math.max((pA || 0) - rA, 0), fA = Math.max((mA || 0) - (pA || 0), 0), tA = Math.max(mA || 0, pA || 0, 1);
+  const pAgo = [['Reservas ya pagadas', rA, '#f6c500'], [`Esperadas de ${n(abA)} ${abA === 1 ? 'proceso abierto' : 'procesos abiertos'}`, eA, '#f9dd6b']];
+  $('agoBar').innerHTML = pAgo.map(p => p[1] ? `<i style="width:${(p[1]/tA*100).toFixed(2)}%;background:${p[2]}" ${tipAttr(p[0], [n(p[1]) + ' estudiantes'])}></i>` : '').join('');
+  $('agoLeg').innerHTML = pAgo.map(p => `<span style="--c:${p[2]}">${esc(p[0])}: <b>${n(p[1])}</b></span>`).join('') +
+    `<span style="--c:rgba(255,255,255,.18)">Por conseguir: <b>${n(fA)}</b></span>`;
   $('agoBig').innerHTML = `${n(pA)} <small>de ${n(mA)}</small>`;
   $('agoList').innerHTML = [
     ['Reservas ya pagadas', n(a('reservas ya pagadas'))],
