@@ -68,6 +68,13 @@ section>.wrap>h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:var(--na
 .sub{color:var(--muted);margin:6px 0 18px;max-width:75ch}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g5 .kpi .v{font-size:34px;white-space:nowrap}
+.g5 .kpi .row{flex-wrap:wrap;row-gap:6px}
+.g5 .kpi .row span{white-space:nowrap}
+@media(max-width:1100px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.g5{grid-template-columns:1fr}}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
@@ -79,8 +86,11 @@ section>.wrap>h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:var(--na
 
 /* KPI */
 .kpi .lab{font-size:14px;color:var(--muted);min-height:2.8em}
+.kpi .lab .lk{display:block;margin-top:3px;color:var(--navy);font-weight:700}
+.g5 .kpi .lab{min-height:4.3em}
 .kpi .v{font-size:40px;font-weight:800;color:var(--navy);line-height:1.05;margin:6px 0 2px}
 .kpi .v small{font-size:16px;font-weight:600;color:var(--muted)}
+.kpi .nt{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.4}
 .kpi .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
 .bar{height:8px;border-radius:99px;background:var(--gray2);overflow:hidden;margin-top:12px;position:relative}
 .bar>b{display:block;height:100%;border-radius:99px}
@@ -161,7 +171,10 @@ section>.wrap>h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:var(--na
 .py .lbl{font-size:14px;font-weight:600}
 .py .mid{display:flex;justify-content:center}
 .py .seg{height:24px;min-width:2px}
-.py .seg i{border-radius:0}
+.py .seg i{border-radius:0;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.py:not(.hd):hover{background:#eef3fa}
+.py.hd{padding:0 0 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.py.hd .lbl,.py.hd .tot{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:normal}
 .py .seg i:first-child{border-radius:4px 0 0 4px}.py .seg i:last-child{border-radius:0 4px 4px 0}.py .seg i:only-child{border-radius:4px}
 .py .tot{font-size:14px;text-align:right;white-space:nowrap}
 .py .tot b{font-size:16px;color:var(--navy)}
@@ -178,6 +191,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 table.t td.txt{text-align:left;color:var(--muted);font-size:13px;max-width:36ch}
 table.t tr.tot td{font-weight:700;border-top:2px solid var(--gray)}
 
+.conv{font-size:14px;color:var(--ink);margin:0 0 12px;line-height:1.45}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
@@ -243,9 +257,9 @@ footer p{margin:0;opacity:.85}
 <main>
   <section id="resumen"><div class="wrap">
     <div class="layer">Capa 1 · Resultados y proyección</div>
-    <h2>Cómo va la gestión desde septiembre</h2>
-    <p class="sub">Los cuatro indicadores que resumen el periodo. El estado lo define el mismo Dashboard del equipo de admisiones.</p>
-    <div class="grid g4" id="kpis"></div>
+    <h2>Cómo va la gestión de admisiones</h2>
+    <p class="sub">Los cinco indicadores que resumen la gestión.</p>
+    <div class="grid g5" id="kpis"></div>
     <div class="read">
       <div class="card ok"><h3>Lo que va bien</h3><ul id="okList"></ul></div>
       <div class="card at"><h3>Dónde poner atención</h3><ul id="atList"></ul></div>
@@ -254,7 +268,7 @@ footer p{margin:0;opacity:.85}
 
   <section id="proyeccion"><div class="wrap">
     <h2>Cómo se construye la proyección</h2>
-    <p class="sub">Las cifras detrás de la meta del año y de la proyección para agosto de 2027, tal como las calcula el Dashboard.</p>
+    <p class="sub">Las cifras detrás de la meta del año y de la proyección para agosto de 2027.</p>
     <div class="grid g2">
       <div class="card"><h3>Meta del año 2026-2027</h3><div class="scroll"><table class="t" id="metaTab"></table></div></div>
       <div class="card"><h3>Proyección agosto 2027 · año 2027-2028</h3><div class="scroll"><table class="t" id="agoTab"></table></div></div>
@@ -268,7 +282,7 @@ footer p{margin:0;opacity:.85}
   <section id="embudo"><div class="wrap">
     <div class="layer">Capa 2 · Cómo se está logrando</div>
     <h2>Embudo de admisiones</h2>
-    <p class="sub">De la familia que escribe a la familia que paga, desde el inicio de la gestión. Entre cada etapa se ve qué parte avanza.</p>
+    <p class="sub">Avances de cada etapa del embudo.</p>
     <div class="grid g2">
       <div class="card"><h3>Volumen por etapa</h3><p class="note" id="funNote"></p><div class="fun" id="fun"></div></div>
       <div class="card"><h3>Conversión entre etapas, mes a mes</h3><p class="note">Más oscuro, mayor conversión. Permite ver en qué mes y en qué etapa se cae el embudo.</p><div class="scroll"><table class="heat" id="heat"></table></div><p class="note" id="heatNote" style="margin:10px 0 0"></p></div>
@@ -295,7 +309,7 @@ footer p{margin:0;opacity:.85}
       <div class="grid g4" id="procList" style="margin-top:18px"></div>
     </div>
     <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h3>Resultado de la gestión</h3><p class="note">Bloque 1 del Dashboard, tal como lo lee el equipo.</p><div class="scroll"><table class="t" id="resTab"></table></div></div>
+      <div class="card"><h3>Resultado de la gestión</h3><p class="note">Resumen de la gestión.</p><div class="scroll"><table class="t" id="resTab"></table></div></div>
       <div class="card"><h3>Procesos iniciados por mes y su estado hoy</h3><p class="note">Según la fecha de inicio del proceso.</p><div class="legend" id="pmLeg"></div><div class="rows" id="pm"></div></div>
     </div>
   </div></section>
@@ -304,9 +318,10 @@ footer p{margin:0;opacity:.85}
 
 
   <section id="grados"><div class="wrap">
-    <h2 id="grT">Estudiantes nuevos comprometidos por grado</h2>
-    <p class="sub">La pirámide de ingreso: Prekínder abajo, Undécimo arriba. Cada barra suma los estudiantes nuevos que ya están matriculados o que ya pagaron reserva de cupo, según cuándo ingresan. A la derecha, los aspirantes del año en ese grado.</p>
+    <h2>Estudiantes nuevos por grado en 2026-2027 y reservas de cupo</h2>
+    <p class="sub">Dónde se están ubicando los nuevos ingresos.</p>
     <div class="card">
+      <p class="conv">Cada barra muestra a los estudiantes nuevos de ese grado, por colores según su situación. El número dentro de cada color es cuántos estudiantes hay en ese tramo, y el de la derecha es el total del grado. Solo cuenta familias que ya pagaron: matrícula o reserva de cupo. No incluye aspirantes en proceso.</p>
       <div class="legend" id="grLeg"></div>
       <div id="pyr2"></div>
       <p class="note" id="grNote" style="margin:14px 0 0"></p>
@@ -342,7 +357,7 @@ footer p{margin:0;opacity:.85}
 const CONFIG = {
   csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQInbqWuGPqcFk7D9k7yQTCkkHjZ73roOQ_PiJ56FusK3ta7BYPp-0R45PWyzijMQZDi_TiQz-KdXfU/pub?gid=912161838&single=true&output=csv",
   refrescoMin: 15,
-  horasAlerta: 48
+  horasAlerta: 192
 };
 /* Vista previa: se usa solo mientras csvUrl esté vacío */
 const PREVIEW = null;
@@ -461,17 +476,36 @@ function resumen() {
   const adm = row('jd_resultado','% de admitidos');
   const conv = row('jd_okr','subir la conversion');
   const nuevos = row('jd_okr','# estudiantes nuevos', 7);
+  const meta = n => row('jd_meta_anio', n)[1];
+  const estado = av => !isN(av) ? '' : av >= 1 ? 'Cumple meta' : av >= 0.8 ? 'Cerca de la meta' : 'Por debajo';
+
+  /* Cierres que cuentan para la meta del año: matrículas desde septiembre + reservas con ingreso en enero.
+     Las reservas para agosto de 2027 en adelante son gestión, pero cuentan para el año siguiente. */
+  const mSep = meta('matriculas a partir de septiembre'), rEne = meta('reservas pagadas con ingreso enero');
+  const cierresAnio = isN(mSep) && isN(rEne) ? mSep + rEne : res[1];
+  const otros = isN(res[1]) ? res[1] - cierresAnio : 0;
+  const avC = isN(res[2]) && res[2] > 0 ? cierresAnio / res[2] : null;
+
+  /* Meta trimestral que mide el equipo financiero (bloque 7 del Dashboard, sin la lista de estudiantes) */
+  const tp = blk('jd_trim_periodo')[0] || [], tr = (blk('jd_trim_resultado')[1] || []);
+  const tMeta = tp[5], tReal = tr[1];
+  const mes = d => { const p = ymd(d); return p ? MES[p[1]-1] + ' ' + p[0] : ''; };
+
   const k = [
-    { lab: 'Cierres desde septiembre (matrícula y reserva)', v: n(res[1]), of: 'de ' + n(res[2]), av: res[3], st: res[4] },
-    { lab: 'Admitidos que terminan en matrícula o reserva', v: pc(adm[1]), of: 'meta ' + pc(adm[2],0), av: adm[3], st: adm[4] },
+    { lab: 'Cierres que cuentan para la meta 2026-2027', v: n(cierresAnio), of: 'de ' + n(res[2]), av: avC, st: estado(avC),
+      nt: otros > 0 ? `Gestión total desde septiembre: ${n(res[1])} cierres. ${n(otros)} ${otros === 1 ? 'es reserva' : 'son reservas'} para 2027-2028 en adelante.` : '' },
+    isN(tReal) && isN(tMeta) ? { lab: 'Admitidos que terminan en matrícula o reserva', lk: 'Resultado del trimestre', v: pc(tReal), of: 'meta ' + pc(tMeta,0), av: tReal / tMeta, st: estado(tReal / tMeta),
+      nt: `${mes(tp[1])} a ${mes(tp[3])}` + (isN(tr[0]) ? ` · ${n(tr[0])} ${tr[0] === 1 ? 'cierre' : 'cierres'} en el trimestre.` : '.') } : null,
+    { lab: 'Admitidos que terminan en matrícula o reserva', lk: 'Resultado acumulado', v: pc(adm[1]), of: 'meta ' + pc(adm[2],0), av: adm[3], st: adm[4] },
     { lab: 'Conversión total del embudo, de lead a pago', v: pc(conv[1]), of: 'meta ' + pc(conv[2],0), av: conv[3], st: conv[4] },
     { lab: 'Estudiantes nuevos activos frente a la meta del año', v: n(nuevos[1]), of: 'de ' + n(nuevos[2]), av: nuevos[3], st: nuevos[4] },
-  ];
+  ].filter(Boolean);
   const col = s => ({good:'var(--good)',warn:'#c99400',bad:'var(--bad)',neu:'var(--navy)'})[tone(s)];
-  $('kpis').innerHTML = k.map(x => `<div class="card kpi"><div class="lab">${esc(x.lab)}</div>
+  $('kpis').className = 'grid ' + (k.length === 5 ? 'g5' : 'g4');
+  $('kpis').innerHTML = k.map(x => `<div class="card kpi"><div class="lab">${esc(x.lab)}${x.lk ? `<b class="lk">${esc(x.lk)}</b>` : ''}</div>
     <div class="v num">${x.v} <small>${esc(x.of)}</small></div>
     <div class="bar"><b style="width:${Math.min(100,(x.av||0)*100)}%;background:${col(x.st)}"></b></div>
-    <div class="row"><span>${pc(x.av,0)} de avance</span>${chip(x.st)}</div></div>`).join('');
+    <div class="row"><span>${pc(x.av,0)} de avance</span>${chip(x.st)}</div>${x.nt ? `<div class="nt">${esc(x.nt)}</div>` : ''}</div>`).join('');
 
   /* Lectura rápida: sale de los mismos datos, sin opiniones añadidas */
   const okr = blk('jd_okr').slice(1).filter(r => isN(r[3]));
@@ -615,11 +649,11 @@ function grados() {
   const cAgo = col(hh, 'al 30 de agosto'), cSep = hh.findIndex(h => /matric/.test(norm(h)) && /sep/.test(norm(h)));
   const pick = (rows, g) => rows.find(r => norm(r[0]) === norm(g)) || [];
   const SEG = [
-    ['Matriculados al 30 de agosto', g => pick(H, g)[cAgo], '#2a3282'],
+    ['Matriculados al 30 de agosto 2026', g => pick(H, g)[cAgo], '#2a3282'],
     ['Matrículas desde septiembre', g => pick(H, g)[cSep], '#1f49b6'],
-    [gh[3] || 'Reserva enero 2027', g => pick(G, g)[3], '#6fa8e0'],
-    [gh[4] || 'Reserva agosto 2027', g => pick(G, g)[4], '#f6c500'],
-    [gh[5] || 'Reserva 2028 en adelante', g => pick(G, g)[5], '#9aa3b5'],
+    ['Reserva de cupo pagada · ingresa en enero 2027', g => pick(G, g)[3], '#6fa8e0'],
+    ['Reserva de cupo pagada · ingresa en agosto 2027', g => pick(G, g)[4], '#f6c500'],
+    ['Reserva de cupo pagada · ingresa en 2028 o después', g => pick(G, g)[5], '#9aa3b5'],
   ];
   const grades = G.slice(1).filter(r => r[0] && !/total|sin clasificar/i.test(r[0])).map(r => r[0]);
   const data = grades.map((g, k) => {
@@ -630,18 +664,17 @@ function grados() {
   const mx = Math.max(...data.map(d => d.t), 1);
   const used = SEG.filter((s, i) => data.some(d => d.v[i] > 0));
   $('grLeg').innerHTML = used.map(s => `<span style="--c:${s[2]}">${esc(s[0])}</span>`).join('');
-  $('pyr2').innerHTML = data.slice().reverse().map(d => `<div class="py${d.k < 5 ? ' base' : ''}${d.k === 4 ? ' cut' : ''}">
+  $('pyr2').innerHTML = `<div class="py hd"><div class="lbl">Grado</div><div></div><div class="tot">Total nuevos</div></div>` + data.slice().reverse().map(d => `<div class="py${d.k < 5 ? ' base' : ''}${d.k === 4 ? ' cut' : ''}">
     <div class="lbl">${esc(d.g)}</div>
-    <div class="mid"><div class="seg" style="width:${(d.t / mx * 100).toFixed(1)}%">${SEG.map((s, i) => d.v[i] ? `<i style="flex:${d.v[i]};background:${s[2]}" ${tipAttr(d.g + ' · ' + s[0], [n(d.v[i]) + ' estudiantes'])}></i>` : '').join('')}</div></div>
-    <div class="tot"><b class="num">${n(d.t)}</b> <span style="color:var(--muted)">· ${n(d.asp)} ${d.asp===1?"aspirante":"aspirantes"}</span></div></div>`).join('');
+    <div class="mid"><div class="seg" style="width:${(d.t / mx * 100).toFixed(1)}%">${SEG.map((s, i) => d.v[i] ? `<i style="flex:${d.v[i]};background:${s[2]}${i === 3 ? ';color:var(--ink)' : ''}" ${tipAttr(d.g + ' · ' + s[0], [n(d.v[i]) + (d.v[i] === 1 ? ' estudiante' : ' estudiantes')])}>${n(d.v[i])}</i>` : '').join('')}</div></div>
+    <div class="tot"><b class="num">${n(d.t)}</b></div></div>`).join('');
   /* La línea punteada separa la base (Prekínder a Segundo) del resto */
   const base = data.slice(0, 5).reduce((a, d) => a + d.t, 0), tot = data.reduce((a, d) => a + d.t, 0);
-  $('grT').textContent = `La base suma ${n(base)} de ${n(tot)} estudiantes nuevos comprometidos (${pc(base / tot, 0)})`;
-  $('grNote').textContent = 'Debajo de la línea punteada está la base del colegio: Prekínder a Segundo. Incluye matriculados del año en curso y reservas ya pagadas para enero de 2027, agosto de 2027 y años siguientes.';
+  $('grNote').textContent = `Debajo de la línea punteada está la base del colegio (Prekínder a Segundo): ${n(base)} de ${n(tot)} estudiantes nuevos (${pc(base / tot, 0)}).`;
 }
 
 function canales() {
-  const C = blk('jd_canal').slice(1).filter(r => r[0] && !/total/i.test(r[0]) && (r[1] || 0) > 0).sort((a,b) => b[1] - a[1]);
+  const C = blk('jd_canal').slice(1).filter(r => r[0] && !/total/i.test(r[0])).sort((a,b) => (b[1] || 0) - (a[1] || 0));
   const mx = Math.max(...C.map(r => r[1]), 1);
   $('can').innerHTML = C.map(r => `<div class="r"><div class="lbl">${esc(r[0])}</div>
     <div class="tracks"><div class="t" style="width:${r[1]/mx*100}%;background:var(--sky)" ${tipAttr(r[0], [n(r[1]) + ' aspirantes', pc(r[4],0) + ' del total atendido'])}></div>
