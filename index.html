@@ -485,6 +485,10 @@ function resumen() {
   const cierresAnio = isN(mSep) && isN(rEne) ? mSep + rEne : res[1];
   const otros = isN(res[1]) ? res[1] - cierresAnio : 0;
   const avC = isN(res[2]) && res[2] > 0 ? cierresAnio / res[2] : null;
+  const faltan = isN(res[2]) ? Math.max(res[2] - cierresAnio, 0) : null;
+  /* La meta del año (100) sale del bloque de meta del año, la misma celda que usa la proyección */
+  const metaAnio = isN(meta('meta de estudiantes nuevos')) ? meta('meta de estudiantes nuevos') : nuevos[2];
+  const avN = isN(nuevos[1]) && isN(metaAnio) && metaAnio > 0 ? nuevos[1] / metaAnio : null;
 
   /* Meta trimestral que mide el equipo financiero (bloque 7 del Dashboard, sin la lista de estudiantes) */
   const tp = blk('jd_trim_periodo')[0] || [], tr = (blk('jd_trim_resultado')[1] || []);
@@ -493,12 +497,13 @@ function resumen() {
 
   const k = [
     { lab: 'Cierres que cuentan para la meta 2026-2027', v: n(cierresAnio), of: 'de ' + n(res[2]), av: avC, st: estado(avC),
-      nt: otros > 0 ? `Gestión total desde septiembre: ${n(res[1])} cierres. ${n(otros)} ${otros === 1 ? 'es reserva' : 'son reservas'} para 2027-2028 en adelante.` : '' },
+      nt: [isN(faltan) ? (faltan > 0 ? `Faltan ${n(faltan)} para llegar a la meta de ${n(metaAnio)}.` : `Ya se completó lo necesario para llegar a ${n(metaAnio)}.`) : '',
+           otros > 0 ? `Gestión total desde septiembre: ${n(res[1])} cierres; ${n(otros)} ${otros === 1 ? 'es reserva' : 'son reservas'} para 2027-2028 en adelante.` : ''].filter(Boolean).join(' ') },
     isN(tReal) && isN(tMeta) ? { lab: 'Admitidos que terminan en matrícula o reserva', lk: 'Resultado del trimestre', v: pc(tReal), of: 'meta ' + pc(tMeta,0), av: tReal / tMeta, st: estado(tReal / tMeta),
       nt: `${mes(tp[1])} a ${mes(tp[3])}` + (isN(tr[0]) ? ` · ${n(tr[0])} ${tr[0] === 1 ? 'cierre' : 'cierres'} en el trimestre.` : '.') } : null,
     { lab: 'Admitidos que terminan en matrícula o reserva', lk: 'Resultado acumulado', v: pc(adm[1]), of: 'meta ' + pc(adm[2],0), av: adm[3], st: adm[4] },
     { lab: 'Conversión total del embudo, de lead a pago', v: pc(conv[1]), of: 'meta ' + pc(conv[2],0), av: conv[3], st: conv[4] },
-    { lab: 'Estudiantes nuevos activos frente a la meta del año', v: n(nuevos[1]), of: 'de ' + n(nuevos[2]), av: nuevos[3], st: nuevos[4] },
+    { lab: 'Estudiantes nuevos activos frente a la meta del año', v: n(nuevos[1]), of: 'de ' + n(metaAnio), av: avN, st: estado(avN) },
   ].filter(Boolean);
   const col = s => ({good:'var(--good)',warn:'#c99400',bad:'var(--bad)',neu:'var(--navy)'})[tone(s)];
   $('kpis').className = 'grid ' + (k.length === 5 ? 'g5' : 'g4');
