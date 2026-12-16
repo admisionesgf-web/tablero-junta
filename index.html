@@ -192,6 +192,14 @@ table.t td.txt{text-align:left;color:var(--muted);font-size:13px;max-width:36ch}
 table.t tr.tot td{font-weight:700;border-top:2px solid var(--gray)}
 
 .conv{font-size:14px;color:var(--ink);margin:0 0 12px;line-height:1.45}
+.inv .big{font-size:40px;font-weight:800;color:var(--navy);line-height:1.05}
+.inv .big small{font-size:16px;font-weight:600;color:var(--muted)}
+.inv .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;font-size:14px}
+.inv .chain span{background:#eef3fa;border-radius:8px;padding:6px 10px}
+.inv .chain span b{color:var(--navy)}
+.inv .chain i{font-style:normal;color:var(--muted)}
+.inv .lk{color:var(--navy);font-weight:700;font-size:14px}
+#invTab td.alt,#invTab th.alt{background:#fff8d6}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
@@ -249,7 +257,7 @@ footer p{margin:0;opacity:.85}
 
 <nav class="secs" aria-label="Secciones">
   <div class="wrap">
-    <a href="#resumen">Resumen</a><a href="#proyeccion">Proyección</a><a href="#okr">OKR</a><a href="#embudo">Embudo</a><a href="#evolucion">Evolución</a>
+    <a href="#resumen">Resumen</a><a href="#proyeccion">Proyección</a><a href="#inversa">Recorridos</a><a href="#okr">OKR</a><a href="#embudo">Embudo</a><a href="#evolucion">Evolución</a>
     <a href="#procesos">Procesos</a><a href="#grados">Grados</a><a href="#canales">Canales</a><a href="#definiciones">Definiciones</a>
   </div>
 </nav>
@@ -273,6 +281,12 @@ footer p{margin:0;opacity:.85}
       <div class="card"><h3>Meta del año 2026-2027</h3><div class="scroll"><table class="t" id="metaTab"></table></div></div>
       <div class="card"><h3>Proyección agosto 2027 · año 2027-2028</h3><div class="scroll"><table class="t" id="agoTab"></table></div></div>
     </div>
+  </div></section>
+  <section id="inversa"><div class="wrap">
+    <h2>Cuántos recorridos necesitamos para llegar a la meta</h2>
+    <p class="sub">Ingeniería inversa: de los cierres que faltan a los recorridos y leads que hay que generar cada mes. Se recalcula cada semana con la conversión acumulada real.</p>
+    <div class="grid g2" id="invCards"></div>
+    <div class="card" style="margin-top:16px"><h3>Recorridos necesarios al mes</h3><p class="note" id="invNote"></p><div class="scroll"><table class="t" id="invTab"></table></div></div>
   </div></section>
   <section id="okr"><div class="wrap">
     <h2>OKR de crecimiento</h2>
@@ -357,7 +371,10 @@ footer p{margin:0;opacity:.85}
 const CONFIG = {
   csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQInbqWuGPqcFk7D9k7yQTCkkHjZ73roOQ_PiJ56FusK3ta7BYPp-0R45PWyzijMQZDi_TiQz-KdXfU/pub?gid=912161838&single=true&output=csv",
   refrescoMin: 15,
-  horasAlerta: 192
+  horasAlerta: 192,
+  /* Último día para hacer recorridos que alcancen a cerrar a tiempo (una semana antes del cierre) */
+  recorridosHasta2627: "2027-04-08",   // cierre de matrículas 2026-2027: 15 de abril de 2027
+  recorridosHastaAgo: "2027-08-08"     // cierre para ingreso de agosto 2027: 15 de agosto de 2027
 };
 /* Vista previa: se usa solo mientras csvUrl esté vacío */
 const PREVIEW = null;
@@ -469,6 +486,62 @@ function hero() {
     ['En evaluación', n(a('en evaluacion'))],
     ['Conversión esperada de un admitido', pc(a('conversion esperada de un admitido'),0)],
   ].map(r => `<li><span>${r[0]}</span><b class="num">${r[1]}</b></li>`).join('');
+}
+
+function inversa() {
+  const E = k => last(row('jd_embudo', k));
+  const real = { lc: E('% leads'), cv: E('% calificados → visita'), vp: E('% visita'), pp: E('% procesos') };
+  if (![real.lc, real.cv, real.vp, real.pp].every(v => isN(v) && v > 0)) { $('inversa').hidden = true; return; }
+
+  /* Escenario meta: recorrido → proceso según el OKR y admitidos → pago al 90% */
+  const okrVP = (blk('jd_okr').find(r => r[0] && /inici/.test(norm(r[0]))) || [])[2];
+  const okrAdm = (row('jd_okr', 'lograr que el 90') || [])[2] ?? row('jd_resultado', '% de admitidos')[2];
+  const admitidos = row('jd_resultado', 'admitidos por el colegio')[1], atendidos = row('jd_resultado', 'estudiantes atendidos')[1];
+  const tasaAdm = isN(admitidos) && isN(atendidos) && atendidos > 0 ? admitidos / atendidos : null;
+  const meta = { vp: isN(okrVP) ? Math.max(okrVP, real.vp) : real.vp, pp: isN(okrAdm) && isN(tasaAdm) ? Math.max(okrAdm * tasaAdm, real.pp) : real.pp };
+
+  /* Cierres que faltan: solo lo ya pagado, sin contar lo esperado de procesos abiertos */
+  const res = row('jd_resultado', 'estudiantes que terminan');
+  const ma = k => row('jd_meta_anio', k)[1];
+  const hechos = (ma('matriculas a partir de septiembre') || 0) + (ma('reservas pagadas con ingreso enero') || 0);
+  const f2627 = Math.max((res[2] || 0) - hechos, 0);
+  const pa = k => row('jd_proy_ago', k)[1];
+  const fAgo = Math.max((pa('meta ingreso') || 0) - (pa('reservas ya pagadas') || 0), 0);
+
+  const g = D.generado ? new Date(D.generado) : new Date();
+  const meses = hasta => Math.max((new Date(hasta + 'T23:59:59') - g) / (864e5 * 30.44), 0.25);
+  const m2627 = meses(CONFIG.recorridosHasta2627), mAgo = meses(CONFIG.recorridosHastaAgo);
+  const rec = (c, t) => Math.ceil(c / (t.vp * t.pp));
+  const leads = r => Math.ceil(r / (real.lc * real.cv));
+  const fecha = s => { const p = ymd(s); return p ? p[2] + ' de ' + MESL[p[1]-1] + ' de ' + p[0] : s; };
+
+  /* Ritmo actual: recorridos por mes en los meses ya cerrados */
+  const rr = row('jd_embudo', '# experiencias'), hd = blk('jd_embudo')[0] || [], mesCorte = D.generado ? D.generado.slice(0,7) : '';
+  const cerr = []; hd.forEach((h, i) => { if (i > 0 && ymd(h) && String(h).slice(0,7) < mesCorte && (rr[i] || 0) > 0) cerr.push(rr[i]); });
+  const ritmo = cerr.length ? Math.round(cerr.reduce((a, b) => a + b, 0) / cerr.length) : null;
+
+  const tarjeta = (titulo, faltan, total, hasta, m) => {
+    const rR = rec(faltan, real), rM = rec(faltan, meta);
+    const pmR = Math.ceil(rR / m), pmM = Math.ceil(rM / m);
+    return `<div class="card inv"><h3>${esc(titulo)}</h3>
+      <p class="note">Faltan <b>${n(faltan)}</b> cierres de ${n(total)}. Recorridos hasta el ${esc(fecha(hasta))}, una semana antes del cierre (${m.toFixed(1).replace('.', ',')} meses).</p>
+      <div class="big">${n(pmR)} <small>recorridos al mes con la conversión actual</small></div>
+      <div class="chain"><span><b>${n(leads(rR))}</b> leads</span><i>→</i><span><b>${n(rR)}</b> recorridos</span><i>→</i><span><b>${n(Math.ceil(rR * real.vp))}</b> procesos</span><i>→</i><span><b>${n(faltan)}</b> cierres</span></div>
+      <p class="lk" style="margin:12px 0 0">Si llegamos a las metas OKR de conversión: ${n(pmM)} recorridos al mes (${n(rM)} en total).</p></div>`;
+  };
+  $('invCards').innerHTML = tarjeta('Meta 2026-2027 · cierre 15 de abril', f2627, res[2], CONFIG.recorridosHasta2627, m2627) +
+                            tarjeta('Meta ingreso agosto 2027 · cierre 15 de agosto', fAgo, pa('meta ingreso'), CONFIG.recorridosHastaAgo, mAgo);
+
+  /* Tabla combinada: hasta abril se trabaja para las dos metas a la vez */
+  const t = [['Con la conversión actual', real], ['Con las metas OKR de conversión', meta]].map(([nm, c]) => {
+    const a = rec(f2627, c) / m2627, b = rec(fAgo, c) / mAgo;
+    return [nm, Math.ceil(a + b), Math.ceil(b), Math.ceil(leads(a + b))];
+  });
+  const lbl1 = 'Hasta el ' + fecha(CONFIG.recorridosHasta2627).replace(/ de \d{4}$/, ''), lbl2 = 'Desde abril hasta el ' + fecha(CONFIG.recorridosHastaAgo).replace(/ de \d{4}$/, '');
+  $('invTab').innerHTML = `<thead><tr><th>Escenario</th><th>${esc(lbl1)}<br><small>las dos metas</small></th><th>${esc(lbl2)}<br><small>solo agosto 2027</small></th><th>Leads al mes<br><small>hasta abril</small></th></tr></thead><tbody>` +
+    t.map(r => `<tr><td>${esc(r[0])}</td><td class="num"><b>${n(r[1])}</b></td><td class="num">${n(r[2])}</td><td class="num">${n(r[3])}</td></tr>`).join('') +
+    (ritmo !== null ? `<tr><td>Ritmo real de recorridos hoy (promedio de meses cerrados)</td><td class="num alt" colspan="2"><b>${n(ritmo)}</b> al mes</td><td></td></tr>` : '') + '</tbody>';
+  $('invNote').textContent = `Conversión acumulada que usa el cálculo: recorrido a proceso ${pc(real.vp,0)} y proceso a cierre ${pc(real.pp,0)} (1 cierre por cada ${(1/(real.vp*real.pp)).toFixed(1).replace('.', ',')} recorridos). Con las metas OKR: ${pc(meta.vp,0)} y ${pc(meta.pp,0)}. Para leads se usa la conversión real de lead a recorrido (${pc(real.lc*real.cv,0)}). A medida que la conversión sube, el número de recorridos baja.`;
 }
 
 function resumen() {
@@ -708,7 +781,7 @@ async function iniciar() {
   try {
     const { datos, prev } = await cargar();
     D = datos;
-    const pasos = [encabezado.bind(null, prev), hero, resumen, tablas, okr, embudo, evolucion, procesos, grados, canales];
+    const pasos = [encabezado.bind(null, prev), hero, resumen, tablas, inversa, okr, embudo, evolucion, procesos, grados, canales];
     for (const p of pasos) { try { p(); } catch (e) { console.error(p.name, e); } }
   } catch (e) {
     err('No fue posible cargar los datos en este momento (' + e.message + '). Intenta de nuevo en unos minutos.');
